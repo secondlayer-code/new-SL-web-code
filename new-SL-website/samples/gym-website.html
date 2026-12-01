@@ -1,0 +1,698 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Gym website sample | Second Layer</title><meta name="robots" content="noindex">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: a sticky 3D gym floor seen from the ceiling that tilts down as you scroll, then poster-style sections painted like floor markings. */
+:root {
+  --floor: #2a2b2e;        /* rubber floor charcoal */
+  --floor-deep: #1d1e20;   /* mat strip / section bands */
+  --chalk: #d4d4cf;        /* floor paint, main text */
+  --chalk-dim: #9a9a95;    /* secondary text */
+  --accent: #f2c230;       /* "light" amber; swap for the logo colour */
+  --ink: #141414;          /* text on accent / chalk */
+  --line: rgba(212, 212, 207, .14);
+  --display: "Anton", "Impact", "Arial Narrow Bold", sans-serif;
+  --body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --label: "Barlow Condensed", "Arial Narrow", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--floor);
+  color: var(--chalk);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+/* film grain over everything, like the reference poster */
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: .22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.label { font-family: var(--label); font-weight: 600; text-transform: uppercase; letter-spacing: .14em; font-size: 13px; color: var(--chalk-dim); }
+h2 { font-family: var(--display); font-weight: 400; text-transform: uppercase; line-height: .92; letter-spacing: .005em; font-size: clamp(44px, 8vw, 104px); margin: 0; text-wrap: balance; }
+
+/* ---------- nav ---------- */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+  padding-top: calc(14px + env(safe-area-inset-top, 0px)); padding-bottom: 14px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  transition: background .3s;
+}
+.nav.solid { background: rgba(29, 30, 32, .86); backdrop-filter: blur(10px); }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand-mark { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--accent); display: grid; place-items: center; font-family: var(--display); font-size: 20px; color: var(--accent); }
+.brand-word { font-family: var(--display); font-size: 22px; line-height: .95; text-transform: uppercase; }
+.brand-word small { display: block; font-family: var(--label); font-size: 12px; letter-spacing: .3em; color: var(--chalk-dim); }
+.nav-links { display: flex; gap: 22px; font-family: var(--label); font-weight: 600; text-transform: uppercase; letter-spacing: .12em; font-size: 14px; }
+.nav-links a { text-decoration: none; color: var(--chalk-dim); transition: color .2s; }
+.nav-links a:hover { color: var(--chalk); }
+@media (max-width: 720px) { .nav-links { display: none; } }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; cursor: pointer; border: 0;
+  font-family: var(--display); font-size: 20px; text-transform: uppercase; letter-spacing: .02em; text-decoration: none;
+  padding: 12px 22px; background: var(--chalk); color: var(--ink);
+  transform: rotate(-3deg); transition: transform .25s cubic-bezier(.2,.9,.3,1.4), background .2s;
+}
+.btn:hover { transform: rotate(0) scale(1.04); background: var(--accent); }
+.btn.ghost { background: transparent; color: var(--chalk); box-shadow: inset 0 0 0 2px var(--chalk); }
+.btn.ghost:hover { background: var(--chalk); color: var(--ink); }
+
+/* ---------- 3D hero ---------- */
+.hero { position: relative; height: 230vh; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+#floor3d, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.55)); }
+.hero-copy {
+  position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+}
+.tag { transform: rotate(-8deg); transform-origin: left bottom; max-width: 260px; }
+.tag p { margin: 0 0 12px; font-size: 15px; line-height: 1.35; color: var(--chalk); text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+.tag .btns { display: flex; gap: 12px; flex-wrap: wrap; }
+.scroll-hint { font-family: var(--label); text-transform: uppercase; letter-spacing: .2em; font-size: 12px; color: var(--chalk-dim); display: flex; align-items: center; gap: 10px; }
+.scroll-hint i { width: 1px; height: 40px; background: linear-gradient(var(--chalk), transparent); animation: drip 1.8s infinite; }
+@keyframes drip { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+.hero-meter { position: absolute; z-index: 2; right: max(16px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); display: grid; gap: 6px; justify-items: end; font-family: var(--label); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--chalk-dim); }
+.hero-meter b { font-family: var(--display); font-weight: 400; font-size: 34px; color: var(--chalk); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) { .hero-meter { display: none; } }
+
+/* ---------- marquee ---------- */
+.marquee { background: var(--accent); color: var(--ink); overflow: hidden; transform: rotate(-2deg) scale(1.04); margin-top: -40px; position: relative; z-index: 3; }
+.marquee-track { display: flex; width: max-content; animation: slide 28s linear infinite; }
+.marquee span { font-family: var(--display); font-size: clamp(26px, 4vw, 44px); text-transform: uppercase; padding: 10px 0; white-space: nowrap; }
+.marquee span::after { content: "\2715"; font-size: .55em; margin: 0 .9em; vertical-align: middle; }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+section.band { padding-block: clamp(80px, 12vw, 150px); position: relative; }
+.band.deep { background: var(--floor-deep); }
+
+/* ---------- floor stats ---------- */
+.intro { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 6vw, 80px); align-items: end; }
+.intro > * { min-width: 0; }
+.intro p { max-width: 52ch; color: var(--chalk-dim); margin: 0; }
+.stats { margin-top: clamp(48px, 7vw, 90px); display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
+.stat { padding: 26px 20px 0 0; border-right: 1px solid var(--line); }
+.stat:last-child { border-right: 0; }
+.stat + .stat { padding-left: 20px; }
+.stat b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(44px, 6vw, 76px); line-height: 1; font-variant-numeric: tabular-nums; }
+.stat b em { font-style: normal; color: var(--accent); }
+.stat span { display: block; margin-top: 8px; }
+@media (max-width: 860px) {
+  .intro { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .stat:nth-child(2) { border-right: 0; }
+  .stat:nth-child(3) { padding-left: 0; }
+  .stat:nth-child(n+3) { margin-top: 26px; border-top: 1px solid var(--line); }
+}
+
+/* ---------- programs ---------- */
+.programs-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 48px; }
+.programs-head p { max-width: 40ch; margin: 0; color: var(--chalk-dim); }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; perspective: 1200px; }
+.card {
+  position: relative; min-width: 0; padding: 28px 26px 30px; min-height: 380px; display: flex; flex-direction: column;
+  background: var(--floor); border: 1px solid var(--line);
+  transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2,.8,.2,1), border-color .3s;
+  overflow: hidden;
+}
+.card:hover { border-color: var(--chalk-dim); }
+.card canvas { width: 100%; height: 150px; display: block; margin: -6px 0 18px; transform: translateZ(40px); }
+.card h3 { font-family: var(--display); font-weight: 400; font-size: 38px; line-height: 1; text-transform: uppercase; margin: 0 0 12px; transform: translateZ(30px); }
+.card p { margin: 0; color: var(--chalk-dim); font-size: 16px; transform: translateZ(20px); }
+.card .label { margin-top: auto; padding-top: 22px; color: var(--accent); }
+@media (max-width: 900px) { .cards { grid-template-columns: 1fr; } .card { min-height: 0; } }
+
+/* ---------- hours ---------- */
+.hours-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
+.hours-grid > * { min-width: 0; }
+.hours-grid .note { color: var(--chalk-dim); font-size: 15px; max-width: 40ch; margin-top: 18px; }
+.week { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--chalk); }
+.week li { display: grid; grid-template-columns: 120px 1fr auto; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.week .d { font-family: var(--label); font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
+.week .bar { height: 8px; background: var(--line); position: relative; }
+.week .bar i { position: absolute; top: 0; bottom: 0; background: var(--chalk-dim); }
+.week .t { font-family: var(--label); font-weight: 600; font-size: 18px; text-align: right; }
+.week li.today .d, .week li.today .t { color: var(--accent); }
+.week li.today .bar i { background: var(--accent); }
+.week li.closed .t { color: var(--chalk-dim); }
+@media (max-width: 860px) { .hours-grid { grid-template-columns: 1fr; } .week li { grid-template-columns: 64px 1fr auto; } }
+
+/* ---------- visit ---------- */
+.visit { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--line); }
+.visit > * { min-width: 0; }
+.addr { padding: clamp(24px, 4vw, 48px); display: grid; gap: 22px; align-content: start; }
+.addr address { font-style: normal; font-family: var(--display); font-size: clamp(30px, 3.6vw, 46px); line-height: 1.02; text-transform: uppercase; }
+.addr address span { color: var(--chalk-dim); }
+.addr .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.copy-msg { font-family: var(--label); text-transform: uppercase; letter-spacing: .12em; font-size: 13px; color: var(--accent); min-height: 1em; }
+.plan { background: var(--floor-deep); position: relative; min-height: 340px; }
+.plan svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (max-width: 860px) { .visit { grid-template-columns: 1fr; } }
+
+/* ---------- join ---------- */
+.join { text-align: left; overflow: hidden; }
+.join h2 { font-size: clamp(56px, 13vw, 190px); }
+.join h2 .box { display: inline-block; background: var(--chalk); color: var(--ink); padding: 0 .12em; transform: rotate(-4deg); }
+.join .row { margin-top: 40px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.join .row p { margin: 0; color: var(--chalk-dim); max-width: 38ch; }
+footer { border-top: 1px solid var(--line); padding-block: 28px calc(28px + env(safe-area-inset-bottom, 0px)); font-size: 14px; color: var(--chalk-dim); }
+footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track, .scroll-hint i { animation: none; }
+  html { scroll-behavior: auto; }
+}
+</style>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Iron Fitness home">
+    <span class="brand-mark">I</span>
+    <span class="brand-word">Iron<small>Fitness</small></span>
+  </a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#floor">The floor</a>
+    <a href="#programs">Programs</a>
+    <a href="#hours">Hours</a>
+    <a href="#visit">Visit</a>
+  </nav>
+  <a class="btn" href="#visit" style="font-size:16px;padding:9px 16px">Join</a>
+</header>
+
+<main id="top">
+  <section class="hero" id="hero" aria-label="Gym floor">
+    <h1 class="sr-only">Iron Fitness, a sample gym website</h1>
+    <div class="stage" id="stage">
+      <canvas id="floor3d" aria-hidden="true"></canvas>
+      <div class="hero-meter" aria-hidden="true">
+        <span>Camera</span><b id="alt">38.0m</b><span id="altlabel">Ceiling view</span>
+      </div>
+      <div class="hero-copy wrap">
+        <div class="tag">
+          <p>4,000 sq ft of iron. Show up, lift, repeat.</p>
+          <div class="btns">
+            <a class="btn" href="#visit">Find the gym</a>
+            <a class="btn ghost" href="#hours">Hours</a>
+          </div>
+        </div>
+        <div class="scroll-hint"><i></i>Scroll to step onto the floor</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Weight training</span><span>Weight loss</span><span>Personal training</span><span>Strength floor</span><span>4000 sq ft</span><span>Open 6:30 AM</span>
+      <span>Weight training</span><span>Weight loss</span><span>Personal training</span><span>Strength floor</span><span>4000 sq ft</span><span>Open 6:30 AM</span>
+    </div>
+  </div>
+
+  <section class="band" id="floor">
+    <div class="wrap">
+      <div class="intro">
+        <h2>Built for the neighbourhood</h2>
+        <p>Iron Fitness is a neighbourhood strength gym. One big open floor, racks and benches along the walls, dumbbells within reach, and trainers on the floor to help you program and lift with good form.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><b data-count="4000">4,000</b><span class="label">Sq ft training floor</span></div>
+        <div class="stat"><b>6:30<em>am</em></b><span class="label">Doors open, Mon to Sat</span></div>
+        <div class="stat"><b data-count="3">3</b><span class="label">Training programs</span></div>
+        <div class="stat"><b data-count="6">6</b><span class="label">Days a week</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band deep" id="programs">
+    <div class="wrap">
+      <div class="programs-head">
+        <h2>Programs</h2>
+        <p>Three ways to train. Talk to the front desk about which one fits your goal.</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <canvas data-icon="dumbbell" aria-hidden="true"></canvas>
+          <h3>Weight training</h3>
+          <p>Free weights, racks and benches across the full floor. Learn squats, presses and pulls, then add load week after week.</p>
+          <span class="label">Strength</span>
+        </article>
+        <article class="card">
+          <canvas data-icon="plate" aria-hidden="true"></canvas>
+          <h3>Weight loss</h3>
+          <p>A plan built around your target, mixing strength work with conditioning so you lose fat and keep your muscle.</p>
+          <span class="label">Body composition</span>
+        </article>
+        <article class="card">
+          <canvas data-icon="kettle" aria-hidden="true"></canvas>
+          <h3>Personal training</h3>
+          <p>One-on-one sessions with a dedicated trainer who writes your program, watches every rep and corrects your form.</p>
+          <span class="label">One-on-one</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="hours">
+    <div class="wrap hours-grid">
+      <div>
+        <h2>Gym hours</h2>
+        <p class="note">Sample hours. Closing times can change, so call the front desk before a late session.</p>
+      </div>
+      <ul class="week" id="week"></ul>
+    </div>
+  </section>
+
+  <section class="band deep" id="visit">
+    <div class="wrap">
+      <h2 style="margin-bottom:40px">Visit the floor</h2>
+      <div class="visit">
+        <div class="addr">
+          <span class="label">Address</span>
+          <address id="address">2nd floor, Main Road,<br><span>near the market,</span><br>Your City</address>
+          <div class="row">
+            <a class="btn" href="#visit" target="_blank" rel="noopener">Open in Maps</a>
+            <button class="btn ghost" id="copy" type="button">Copy address</button>
+          </div>
+          <span class="copy-msg" id="copymsg" role="status"></span>
+          <span class="label">Sample address. A real site shows your landmark and a live map.</span>
+        </div>
+        <div class="plan" aria-hidden="true">
+          <svg viewBox="0 0 400 340" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="340" fill="#1d1e20"/>
+            <g stroke="#3a3b3f" stroke-width="1">
+              <path d="M0 60H400M0 140H400M0 230H400M0 300H400M70 0V340M180 0V340M300 0V340"/>
+            </g>
+            <path d="M-10 250 L420 110" stroke="#d4d4cf" stroke-width="22" stroke-linecap="square"/>
+            <path d="M-10 250 L420 110" stroke="#1d1e20" stroke-width="2" stroke-dasharray="14 12"/>
+            <text x="250" y="176" fill="#141414" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="13" letter-spacing="2" transform="rotate(-18 250 176)">MAIN ROAD</text>
+            <circle cx="200" cy="140" r="46" fill="none" stroke="#f2c230" stroke-width="2" opacity=".35"><animate attributeName="r" values="18;60" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".7;0" dur="2.4s" repeatCount="indefinite"/></circle>
+            <circle cx="200" cy="140" r="12" fill="#f2c230"/>
+            <rect x="214" y="96" width="150" height="34" fill="#f2c230"/>
+            <text x="224" y="119" fill="#141414" font-family="Anton, Impact, sans-serif" font-size="18">IRON FITNESS</text>
+            <text x="120" y="290" fill="#9a9a95" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="600" font-size="13" letter-spacing="3">YOUR AREA</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band join">
+    <div class="wrap">
+      <span class="label">Membership</span>
+      <h2>Go big or <span class="box">go home</span></h2>
+      <div class="row">
+        <a class="btn" href="#visit" target="_blank" rel="noopener">Get directions</a>
+        <p>Walk in during gym hours to see the floor and ask about membership plans at the front desk.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Iron Fitness · sample gym website designed by Second Layer</span>
+    <span>Mon 6:30 AM–11 PM · Tue–Fri 6:30 AM–10 PM · Sat 6:30 AM–9 PM</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  /* ---------- nav ---------- */
+  const nav = document.getElementById("nav");
+  addEventListener("scroll", () => nav.classList.toggle("solid", scrollY > innerHeight * 1.6), { passive: true });
+
+  /* ---------- hours ---------- */
+  const days = [
+    ["Mon", 6.5, 23, "6:30 AM – 11 PM"], ["Tue", 6.5, 22, "6:30 AM – 10 PM"], ["Wed", 6.5, 22, "6:30 AM – 10 PM"],
+    ["Thu", 6.5, 22, "6:30 AM – 10 PM"], ["Fri", 6.5, 22, "6:30 AM – 10 PM"], ["Sat", 6.5, 21, "6:30 AM – 9 PM"], ["Sun", 0, 0, "Closed"]
+  ];
+  const today = (new Date().getDay() + 6) % 7;
+  document.getElementById("week").innerHTML = days.map(([d, o, c, t], i) =>
+    `<li class="${i === today ? "today" : ""} ${c ? "" : "closed"}"><span class="d">${d}${i === today ? " · today" : ""}</span>` +
+    `<span class="bar">${c ? `<i style="left:${o / 24 * 100}%;right:${100 - c / 24 * 100}%"></i>` : ""}</span><span class="t">${t}</span></li>`).join("");
+
+  /* ---------- copy address ---------- */
+  const msg = document.getElementById("copymsg");
+  document.getElementById("copy").addEventListener("click", () => {
+    const text = "Iron Fitness, 2nd floor, Main Road, near the market, Your City";
+    const fallback = () => {
+      const r = document.createRange(); r.selectNodeContents(document.getElementById("address"));
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      msg.textContent = "Address selected. Press copy on your keyboard.";
+    };
+    try { navigator.clipboard.writeText(text).then(() => msg.textContent = "Address copied", fallback); } catch (e) { fallback(); }
+  });
+
+  /* ---------- count-up stats ---------- */
+  const counters = document.querySelectorAll("[data-count]");
+  if (!reduce && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      const el = e.target, end = +el.dataset.count, dec = +(el.dataset.dec || 0), t0 = performance.now();
+      const tick = now => {
+        const k = clamp((now - t0) / 1400, 0, 1), v = end * ease(k);
+        el.textContent = v.toLocaleString("en-IN", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }), { threshold: .6 });
+    counters.forEach(c => io.observe(c));
+  }
+
+  /* ---------- tilting program cards ---------- */
+  document.querySelectorAll(".card").forEach(card => {
+    if (reduce) return;
+    card.addEventListener("pointermove", e => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      card.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`;
+    });
+    card.addEventListener("pointerleave", () => card.style.transform = "");
+  });
+
+  if (!window.THREE) return;
+  const T = THREE;
+
+  /* ---------- small spinning 3D icons on cards ---------- */
+  const steel = () => new T.MeshStandardMaterial({ color: 0x2b2c30, metalness: .6, roughness: .35 });
+  const chrome = () => new T.MeshStandardMaterial({ color: 0xc9c9c4, metalness: .9, roughness: .25 });
+  const accentMat = () => new T.MeshStandardMaterial({ color: 0xf2c230, metalness: .3, roughness: .45 });
+  function makeDumbbell(s = 1) {
+    const g = new T.Group();
+    const bar = new T.Mesh(new T.CylinderGeometry(.08 * s, .08 * s, 2.2 * s, 16), chrome());
+    bar.rotation.z = Math.PI / 2; g.add(bar);
+    [-1, 1].forEach(side => {
+      const head = new T.Mesh(new T.CylinderGeometry(.42 * s, .42 * s, .5 * s, 6), steel());
+      head.rotation.z = Math.PI / 2; head.position.x = side * .85 * s; g.add(head);
+    });
+    return g;
+  }
+  function makePlate(s = 1, mat) {
+    const g = new T.Group();
+    const p = new T.Mesh(new T.CylinderGeometry(1 * s, 1 * s, .18 * s, 40), mat || steel());
+    const rim = new T.Mesh(new T.TorusGeometry(.95 * s, .07 * s, 10, 40), mat || steel());
+    rim.rotation.x = Math.PI / 2;
+    const hub = new T.Mesh(new T.CylinderGeometry(.18 * s, .18 * s, .22 * s, 20), chrome());
+    g.add(p, rim, hub);
+    return g;
+  }
+  function makeKettle() {
+    const g = new T.Group();
+    const body = new T.Mesh(new T.SphereGeometry(.8, 32, 24), steel());
+    body.scale.y = .9;
+    const handle = new T.Mesh(new T.TorusGeometry(.48, .11, 12, 32, Math.PI), chrome());
+    handle.position.y = .62;
+    const base = new T.Mesh(new T.CylinderGeometry(.5, .5, .1, 24), steel()); base.position.y = -.72;
+    g.add(body, handle, base);
+    return g;
+  }
+  document.querySelectorAll("canvas[data-icon]").forEach(cv => {
+    let r;
+    try { r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { return; }
+    r.setPixelRatio(Math.min(devicePixelRatio, 2));
+    r.outputEncoding = T.sRGBEncoding;
+    const sc = new T.Scene();
+    const cam = new T.PerspectiveCamera(30, 2, .1, 50); cam.position.set(0, 1.2, 6); cam.lookAt(0, 0, 0);
+    sc.add(new T.HemisphereLight(0xffffff, 0x222222, .9));
+    const kl = new T.DirectionalLight(0xffffff, 1.4); kl.position.set(3, 4, 5); sc.add(kl);
+    const rl = new T.DirectionalLight(0xf2c230, .8); rl.position.set(-4, -1, -3); sc.add(rl);
+    const kind = cv.dataset.icon;
+    const obj = kind === "dumbbell" ? makeDumbbell(1) : kind === "plate" ? makePlate(1.1, accentMat()) : makeKettle();
+    if (kind === "plate") obj.rotation.x = Math.PI / 2.4;
+    sc.add(obj);
+    let visible = false, hover = 0;
+    const card = cv.closest(".card");
+    card.addEventListener("pointerenter", () => hover = 1);
+    card.addEventListener("pointerleave", () => hover = 0);
+    new IntersectionObserver(es => visible = es[0].isIntersecting).observe(cv);
+    let spin = 0;
+    const loop = () => {
+      requestAnimationFrame(loop);
+      if (!visible) return;
+      const w = cv.clientWidth, h = cv.clientHeight;
+      if (cv.width !== Math.floor(w * r.getPixelRatio())) { r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+      spin += reduce ? 0 : .006 + hover * .03;
+      obj.rotation.y = spin;
+      obj.position.y = reduce ? 0 : Math.sin(performance.now() / 700) * .08;
+      r.render(sc, cam);
+    };
+    loop();
+  });
+
+  /* ---------- main 3D gym floor ---------- */
+  const canvas = document.getElementById("floor3d");
+  let renderer;
+  try { renderer = new T.WebGLRenderer({ canvas, antialias: true }); } catch (e) { return; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputEncoding = T.sRGBEncoding;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.setClearColor(0x2a2b2e);
+
+  const scene = new T.Scene();
+  scene.fog = new T.Fog(0x2a2b2e, 40, 90);
+  const camera = new T.PerspectiveCamera(40, 1, .1, 200);
+
+  scene.add(new T.HemisphereLight(0xf3f1ea, 0x1a1a1a, .75));
+  const sun = new T.DirectionalLight(0xffffff, .9);
+  sun.position.set(-8, 30, -6);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 70 });
+  sun.shadow.bias = -.0005;
+  scene.add(sun);
+  // overhead strip lights, warm strip lights
+  const strip = new T.PointLight(0xfff1cc, .5, 40); strip.position.set(4, 12, 2); scene.add(strip);
+
+  // floor design: drawn once to a canvas, like painted markings on rubber flooring
+  const SIZE = 44, PX = 2048, u = PX / SIZE;
+  const toPx = v => (v + SIZE / 2) * u;
+  function grain(ctx, w, h, base) {
+    ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);
+    const img = ctx.getImageData(0, 0, w, h), d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const n = (Math.random() - .5) * 34 + (Math.random() < .02 ? 30 : 0);
+      d[i] += n; d[i + 1] += n; d[i + 2] += n;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  function drawDesign() {
+    const c = document.createElement("canvas"); c.width = c.height = PX;
+    const x = c.getContext("2d");
+    grain(x, PX, PX, "#2a2b2e");
+    // darker mat strip on the left, like the cable-machine zone in the poster
+    x.save(); x.translate(toPx(-17), toPx(0)); x.rotate(-.32);
+    x.fillStyle = "rgba(20,22,26,.85)"; x.fillRect(-u * 4, -u * 40, u * 8, u * 80); x.restore();
+    // track arcs
+    x.strokeStyle = "#cfcfca"; x.lineWidth = u * 1.1;
+    x.beginPath(); x.arc(toPx(15), toPx(-21), u * 11, 0, Math.PI * 2); x.stroke();
+    x.beginPath(); x.arc(toPx(19), toPx(23), u * 9, 0, Math.PI * 2); x.stroke();
+    // giant headline
+    x.save(); x.translate(toPx(-1), toPx(-1)); x.rotate(-.32);
+    x.fillStyle = "#d4d4cf"; x.textBaseline = "alphabetic"; x.textAlign = "left";
+    x.font = `400 ${u * 6.6}px Anton, Impact, sans-serif`;
+    const w1 = x.measureText("IRON").width;
+    x.fillText("IRON", -w1 / 2 - u * 1.5, -u * 1.2);
+    x.font = `400 ${u * 7.4}px Anton, Impact, sans-serif`;
+    const w2 = x.measureText("FITNESS").width;
+    x.fillText("FITNESS", -w2 / 2 + u * .6, u * 6.4);
+    // stamped box
+    x.font = `400 ${u * 2.3}px Anton, Impact, sans-serif`;
+    const bw = x.measureText("GYM").width + u * 1.6, bx = w2 / 2 - bw + u * 3.2, by = u * 7.6;
+    x.fillRect(bx, by, bw, u * 3.1);
+    x.fillStyle = "#2a2b2e"; x.fillText("GYM", bx + u * .8, by + u * 2.6);
+    // small poster copy
+    x.fillStyle = "#cfcfca"; x.font = `600 ${u * .62}px "Barlow Condensed", sans-serif`;
+    ["STRENGTH AND CONDITIONING", "PERSONAL TRAINING", "OPEN 6:30 AM"].forEach((t, i) => x.fillText(t, -w1 / 2 - u * 1.2, -u * 9.6 + i * u * .85));
+    x.restore();
+    // worn paint: speckle floor colour back over the markings
+    for (let i = 0; i < 26000; i++) {
+      x.fillStyle = Math.random() < .5 ? "rgba(42,43,46,.55)" : "rgba(60,61,64,.35)";
+      x.fillRect(Math.random() * PX, Math.random() * PX, 1 + Math.random() * 3, 1 + Math.random() * 3);
+    }
+    return c;
+  }
+  function grainTile() {
+    const c = document.createElement("canvas"); c.width = c.height = 512;
+    grain(c.getContext("2d"), 512, 512, "#2a2b2e");
+    return c;
+  }
+
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  const tile = new T.CanvasTexture(grainTile());
+  tile.wrapS = tile.wrapT = T.RepeatWrapping; tile.repeat.set(30, 30); tile.encoding = T.sRGBEncoding; tile.anisotropy = maxAniso;
+  const outer = new T.Mesh(new T.PlaneGeometry(SIZE * 6, SIZE * 6), new T.MeshStandardMaterial({ map: tile, roughness: .95 }));
+  outer.rotation.x = -Math.PI / 2; outer.position.y = -.01; outer.receiveShadow = true; scene.add(outer);
+
+  const floorMat = new T.MeshStandardMaterial({ roughness: .92, color: 0xffffff });
+  const floor = new T.Mesh(new T.PlaneGeometry(SIZE, SIZE), floorMat);
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const paint = () => {
+    const tex = new T.CanvasTexture(drawDesign());
+    tex.encoding = T.sRGBEncoding; tex.anisotropy = maxAniso;
+    floorMat.map = tex; floorMat.needsUpdate = true;
+  };
+  floorMat.map = new T.CanvasTexture(grainTile()); // placeholder until fonts load
+  (document.fonts ? Promise.race([document.fonts.load("400 80px Anton"), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve()).then(paint, paint);
+
+  const cast = o => { o.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } }); return o; };
+  const blackMat = new T.MeshStandardMaterial({ color: 0x1b1c1f, metalness: .5, roughness: .45 });
+  const padMat = new T.MeshStandardMaterial({ color: 0x151517, roughness: .7 });
+
+  // dumbbell rack
+  function rack() {
+    const g = new T.Group();
+    const frame = new T.Mesh(new T.BoxGeometry(1.6, .9, 7), blackMat); frame.position.y = .45; g.add(frame);
+    const top = new T.Mesh(new T.BoxGeometry(1.8, .08, 7.2), blackMat); top.position.y = .92; g.add(top);
+    for (let i = 0; i < 9; i++) {
+      const s = .28 + i * .025;
+      [-.4, .4].forEach(xo => { const d = makeDumbbell(s); d.rotation.y = Math.PI / 2; d.position.set(xo, 1.15, -3.1 + i * .78); g.add(d); });
+    }
+    return cast(g);
+  }
+  function bench() {
+    const g = new T.Group();
+    const pad = new T.Mesh(new T.BoxGeometry(1.1, .28, 4), padMat); pad.position.y = 1.05; g.add(pad);
+    const spine = new T.Mesh(new T.BoxGeometry(.25, .25, 3.6), blackMat); spine.position.y = .8; g.add(spine);
+    [-1.6, 1.6].forEach(z => {
+      const leg = new T.Mesh(new T.BoxGeometry(.2, .8, .2), blackMat); leg.position.set(0, .4, z); g.add(leg);
+      const foot = new T.Mesh(new T.BoxGeometry(1.4, .14, .3), blackMat); foot.position.set(0, .07, z); g.add(foot);
+    });
+    return cast(g);
+  }
+  function powerRack() {
+    const g = new T.Group(), H = 6;
+    [[-1.4, -1.2], [1.4, -1.2], [-1.4, 1.2], [1.4, 1.2]].forEach(([x, z]) => { const p = new T.Mesh(new T.BoxGeometry(.25, H, .25), blackMat); p.position.set(x, H / 2, z); g.add(p); });
+    [[0, H, -1.2, 3, .2, .2], [0, H, 1.2, 3, .2, .2], [-1.4, H, 0, .2, .2, 2.6], [1.4, H, 0, .2, .2, 2.6], [-1.4, .1, 0, .2, .2, 2.6], [1.4, .1, 0, .2, .2, 2.6]]
+      .forEach(([x, y, z, a, b, c]) => { const m = new T.Mesh(new T.BoxGeometry(a, b, c), blackMat); m.position.set(x, y, z); g.add(m); });
+    const bar = new T.Mesh(new T.CylinderGeometry(.06, .06, 4.6, 12), chrome()); bar.rotation.z = Math.PI / 2; bar.position.set(0, 3.2, -1.2); g.add(bar);
+    [-2, 2].forEach(x => { const p = makePlate(.7); p.rotation.z = Math.PI / 2; p.position.set(x, 3.2, -1.2); g.add(p); });
+    return cast(g);
+  }
+  function cableMachine() {
+    const g = new T.Group();
+    const base = new T.Mesh(new T.BoxGeometry(2.2, .3, 12), blackMat); base.position.y = .15; g.add(base);
+    [-5.5, 5.5].forEach(z => { const t = new T.Mesh(new T.BoxGeometry(.6, 5, .6), blackMat); t.position.set(0, 2.5, z); g.add(t); });
+    const beam = new T.Mesh(new T.BoxGeometry(.4, .4, 11.6), blackMat); beam.position.y = 5; g.add(beam);
+    [-5.5, 5.5].forEach(z => { const st = new T.Mesh(new T.BoxGeometry(.5, 1.8, .4), steel()); st.position.set(.6, 1, z); g.add(st); });
+    return cast(g);
+  }
+  const r1 = rack(); r1.position.set(16.5, 0, -6); r1.rotation.y = -.32; scene.add(r1);
+  const b1 = bench(); b1.position.set(15.5, 0, 6); b1.rotation.y = -.3; scene.add(b1);
+  const b2 = bench(); b2.position.set(15.5, 0, 15); b2.rotation.y = .9; scene.add(b2);
+  const pr = powerRack(); pr.position.set(-15.5, 0, 9); pr.rotation.y = -.32; scene.add(pr);
+  const cm = cableMachine(); cm.position.set(-18.5, 0, -6); cm.rotation.y = -.32; scene.add(cm);
+  [[9.5, 13.5], [11, 16.2]].forEach(([x, z]) => { const p = cast(makePlate(.8)); p.position.set(x, .09, z); scene.add(p); });
+
+  // people: simple athletes so the floor feels alive
+  const skin = [0x8d5a3b, 0xc68a5e, 0x6b4229, 0xa86f4c, 0x553220];
+  function person(shirt, tone) {
+    const g = new T.Group();
+    const shirtM = new T.MeshStandardMaterial({ color: shirt, roughness: .7 });
+    const pants = new T.MeshStandardMaterial({ color: 0x18191c, roughness: .8 });
+    const skinM = new T.MeshStandardMaterial({ color: tone, roughness: .6 });
+    const torso = new T.Mesh(new T.CapsuleGeometry(.42, .9, 6, 14), shirtM); torso.position.y = 2.15; torso.scale.z = .7; g.add(torso);
+    const head = new T.Mesh(new T.SphereGeometry(.3, 18, 14), skinM); head.position.y = 3.15; g.add(head);
+    const hair = new T.Mesh(new T.SphereGeometry(.31, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), pants); hair.position.y = 3.17; g.add(hair);
+    const legs = [], arms = [];
+    [-.2, .2].forEach(x => {
+      const pivot = new T.Group(); pivot.position.set(x, 1.45, 0);
+      const leg = new T.Mesh(new T.CapsuleGeometry(.17, 1.05, 4, 10), pants); leg.position.y = -.7; pivot.add(leg);
+      const shoe = new T.Mesh(new T.BoxGeometry(.26, .16, .48), new T.MeshStandardMaterial({ color: 0xe8e8e3 })); shoe.position.set(0, -1.37, .1); pivot.add(shoe);
+      g.add(pivot); legs.push(pivot);
+    });
+    [-.56, .56].forEach(x => {
+      const pivot = new T.Group(); pivot.position.set(x, 2.6, 0);
+      const arm = new T.Mesh(new T.CapsuleGeometry(.12, .85, 4, 10), skinM); arm.position.y = -.5; pivot.add(arm);
+      g.add(pivot); arms.push(pivot);
+    });
+    g.userData = { legs, arms };
+    return cast(g);
+  }
+  const walker = person(0xd8402f, skin[1]); scene.add(walker);
+  const curler = person(0x23305a, skin[0]); curler.position.set(-11, 0, -4); curler.rotation.y = .4; scene.add(curler);
+  const curlDB = [makeDumbbell(.3), makeDumbbell(.3)].map(d => { d.rotation.y = Math.PI / 2; return cast(d); });
+  curler.userData.arms.forEach((a, i) => { curlDB[i].position.y = -1.05; a.add(curlDB[i]); });
+  const lifter = person(0x2f6fd6, skin[3]); lifter.position.set(-9, 0, 12); lifter.rotation.y = -.4; scene.add(lifter);
+  const group = [[0xb7a3d6, skin[2], 11.2, 6.2, 2.2], [0x2f6fd6, skin[4], 12.8, 4.6, 3.4], [0x151515, skin[1], 13.4, 7.4, -2.4], [0xf2c230, skin[0], 11.8, 8.1, .6]]
+    .map(([s, t, x, z, ry]) => { const p = person(s, t); p.position.set(x, 0, z); p.rotation.y = ry; scene.add(p); return p; });
+
+  /* ---------- camera choreography ---------- */
+  const hero = document.getElementById("hero");
+  const altEl = document.getElementById("alt"), altLabel = document.getElementById("altlabel");
+  let target = 0, prog = 0, mx = 0, my = 0, smx = 0, smy = 0, heroVisible = true, w = 0, h = 0;
+  const readScroll = () => { const r = hero.getBoundingClientRect(); target = clamp(-r.top / (r.height - innerHeight), 0, 1); };
+  addEventListener("scroll", readScroll, { passive: true });
+  addEventListener("pointermove", e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
+  new IntersectionObserver(es => heroVisible = es[0].isIntersecting).observe(hero);
+  readScroll();
+
+  const upTop = new T.Vector3(0, 0, -1), upSide = new T.Vector3(0, 1, 0), up = new T.Vector3(), look = new T.Vector3();
+  function resize() {
+    w = canvas.clientWidth; h = canvas.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  addEventListener("resize", resize); resize();
+
+  const clock = new T.Clock();
+  function frame() {
+    requestAnimationFrame(frame);
+    if (!heroVisible) return;
+    if (canvas.clientWidth !== w || canvas.clientHeight !== h) resize();
+    const t = clock.getElapsedTime();
+    prog += (target - prog) * (reduce ? 1 : .07);
+    smx += (mx - smx) * .05; smy += (my - smy) * .05;
+    const k = ease(prog);
+    // fit the headline on narrow screens by lifting the camera
+    const topY = clamp(30 / (.728 * camera.aspect), 34, 90);
+    camera.position.set(lerp(0, -2, k) + smx * 2.5, lerp(topY, 9, k), lerp(0, 25, k) + smy * 2);
+    look.set(lerp(0, 1, k), 0, lerp(0, -1, k));
+    up.copy(upTop).lerp(upSide, k).normalize();
+    camera.up.copy(up);
+    camera.lookAt(look);
+    scene.fog.near = camera.position.length() + 12; scene.fog.far = scene.fog.near + 50;
+    if (!reduce) camera.rotateZ(lerp(.04, 0, k) * Math.sin(t * .2));
+
+    if (!reduce) {
+      // walker loops the top-right track arc
+      const a = t * .22, R = 11;
+      walker.position.set(15 + Math.cos(a) * R, 0, -21 + Math.sin(a) * R);
+      walker.rotation.y = -a;
+      const sw = Math.sin(t * 6) * .6;
+      walker.userData.legs[0].rotation.x = sw; walker.userData.legs[1].rotation.x = -sw;
+      walker.userData.arms[0].rotation.x = -sw * .8; walker.userData.arms[1].rotation.x = sw * .8;
+      // alternating curls
+      curler.userData.arms.forEach((arm, i) => arm.rotation.x = -Math.max(0, Math.sin(t * 2.2 + i * Math.PI)) * 2.1);
+      // bent-over rows
+      lifter.rotation.x = .5;
+      lifter.userData.arms.forEach(arm => arm.rotation.x = -.5 - Math.max(0, Math.sin(t * 2.6)) * .9);
+      // the chatting group shifts weight
+      group.forEach((p, i) => { p.rotation.z = Math.sin(t * 1.3 + i) * .03; p.userData.arms[i % 2].rotation.x = -.3 + Math.sin(t * 2 + i) * .25; });
+    }
+    altEl.textContent = camera.position.y.toFixed(1) + "m";
+    altLabel.textContent = k < .35 ? "Ceiling view" : k < .8 ? "Coming down" : "On the floor";
+    renderer.render(scene, camera);
+  }
+  frame();
+})();
+</script>
+
+</body></html>
