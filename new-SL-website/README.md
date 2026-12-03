@@ -47,7 +47,7 @@ Page text is written directly in each `.html` file, so what visitors see is exac
 - **WhatsApp, email, analytics, form choices:** in `assets/js/content.js`. Set `whatsapp` to your number, digits only with country code (for example `919876543210`), and the "Ask about..." buttons open WhatsApp.
 - **Photos:** the site no longer uses stock photos. The old ones are still in `assets/img/photos` and can be deleted.
 - **Phone layout:** on phones, the service and pricing cards become a swipe row with one card per screen, plus arrows and a counter. Keep each card's list to about 6 short lines so it still fits on one screen.
-- **Work samples:** the live samples are in `samples/` and their screenshots in `assets/img/work/`. They are anonymised pitch demos: no real business names, addresses, phone numbers or photos. When a client project goes live, ask Claude to add it to `work.html` and the home page as a case study.
+- **Work samples:** five samples hosted on Netlify. Their links are in `index.html`, `work.html` and `services.html`, and their screenshots are in `assets/img/work/`. Keep those Netlify sites online. Always say they are samples.
 
 The old `/portfolio` address now forwards to `/work`.
 
@@ -62,7 +62,6 @@ Re-upload the changed files to GitHub (**Add file > Upload files**, then commit)
 | `index.html` | Home page |
 | `services.html`, `pricing.html`, `about.html`, `contact.html` | Main pages |
 | `work.html` | Work page with the sample projects |
-| `samples/` | The two live, anonymised sample projects |
 | `portfolio.html` | Forwards to Work (old address) |
 | `privacy.html`, `thank-you.html` | Privacy notice and form confirmation |
 | `DESIGN.md` | Colours, fonts and rules for the look |

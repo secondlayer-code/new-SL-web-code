@@ -2,7 +2,8 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/portfolio", "destination": "/work", "permanent": false }
+    { "source": "/portfolio", "destination": "/work", "permanent": false },
+    { "source": "/samples/:path*", "destination": "/work", "permanent": false }
   ],
   "headers": [
     {
